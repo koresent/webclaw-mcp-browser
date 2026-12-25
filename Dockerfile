@@ -28,6 +28,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY --from=builder /build/target/release/webclaw-mcp /usr/local/bin/webclaw-mcp
 
+# Containers run without user-namespace sandbox support by default.
+RUN printf '#!/bin/sh\nexec /usr/bin/chromium --no-sandbox --disable-dev-shm-usage "$@"\n' > /usr/local/bin/chromium-wrapper \
+    && chmod 0755 /usr/local/bin/chromium-wrapper
+ENV WEBCLAW_CHROME=/usr/local/bin/chromium-wrapper
+
 RUN useradd --system --create-home --uid 10001 webclaw
 USER webclaw
 
