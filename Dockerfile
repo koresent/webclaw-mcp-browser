@@ -10,10 +10,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libssl-dev \
     cmake \
     clang \
+    python3 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /build
 RUN git clone --depth 1 --branch "${WEBCLAW_REF}" https://github.com/0xMassi/webclaw.git .
+COPY patch-stats.py /tmp/patch-stats.py
+RUN python3 /tmp/patch-stats.py && rm /tmp/patch-stats.py
 RUN cargo build --release -p webclaw-mcp --features browser
 
 # Stage 2: Minimal runtime with Chromium
