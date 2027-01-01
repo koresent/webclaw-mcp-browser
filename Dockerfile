@@ -16,7 +16,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /build
 RUN git clone --depth 1 --branch "${WEBCLAW_REF}" https://github.com/0xMassi/webclaw.git .
 COPY patch-stats.py /tmp/patch-stats.py
-RUN python3 /tmp/patch-stats.py && rm /tmp/patch-stats.py
+COPY patch-searxng.py /tmp/patch-searxng.py
+RUN python3 /tmp/patch-stats.py && python3 /tmp/patch-searxng.py && rm /tmp/patch-stats.py /tmp/patch-searxng.py
 RUN cargo build --release -p webclaw-mcp --features browser
 
 # Stage 2: Minimal runtime with Chromium
